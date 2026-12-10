@@ -1,0 +1,750 @@
+/* =========================================================================
+ * Estilos de la web de RODA, alquiler de vehículos
+ *
+ * Estética: a pantalla completa (sin marco), con la foto de una carretera de
+ * montaña en otoño de fondo (img/fondo-roda.jpg), paneles de «cristal» translúcido
+ * encima y colores de otoño sacados de la foto (arena, ámbar, naranja tostado,
+ * piedra y salvia),
+ * titulares en serif elegante (Lora) y texto en DM Sans. Los coches se ven
+ * en un carrusel 3D: la tarjeta del centro de frente y las demás giradas.
+ *
+ * Organización: 1) variables y tipografías · 2) base · 3) piezas comunes
+ * (botones, cristal, formularios, matrícula) · 4) inicio y acceso · 5) aplicación
+ * · 6) carrusel · 7) secciones · 8) extras (buscador, avisos de retraso,
+ * resguardo y animaciones de confirmación) · 9) pantallas pequeñas e impresión
+ * ========================================================================= */
+
+/* ------------------------------------------------ 1. variables y fuentes */
+@font-face { font-family: "DM Sans"; src: url("../fuentes/dmsans.woff") format("woff");
+             font-weight: 100 1000; font-display: swap; }
+@font-face { font-family: "Lora"; src: url("../fuentes/lora.woff") format("woff");
+             font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Lora"; src: url("../fuentes/lora-italica.woff") format("woff");
+             font-weight: 400 700; font-style: italic; font-display: swap; }
+
+:root {
+  --tinta: #2a2420;          /* carbón cálido, como la roca y el asfalto (botones oscuros, texto) */
+  --tinta-2: #4d443c;
+  --piedra: #8b7d6e;         /* texto secundario (piedra del muro) */
+  --arena: #f8f2ea;
+  --linea: rgba(70, 55, 40, .14);
+  --acento: #c8692a;         /* naranja tostado de las hojas: palabra destacada de los titulares */
+
+  /* paleta de otoño, sacada de la foto de fondo */
+  --lavanda: #ead7bd;   /* arena */
+  --rosa: #f2c891;      /* ámbar claro */
+  --melocoton: #e8a66c; /* calabaza */
+  --menta: #cdd6c1;     /* salvia */
+
+  --cristal: rgba(255, 255, 255, .6);
+  --cristal-fuerte: rgba(255, 255, 255, .8);
+  --cristal-borde: rgba(255, 255, 255, .75);
+  --desenfoque: blur(22px) saturate(150%);
+
+  --libre: #5f9466;          /* verde pino */
+  --ocupado: #d98a2b;        /* ámbar */
+  --taller: #b8503e;         /* rojo teja */
+
+  --display: "Lora", Georgia, "Times New Roman", serif;
+  --texto: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --rotulo: "Bahnschrift", "DIN Alternate", "DM Sans", sans-serif;
+
+  --sombra: 0 1px 1px rgba(60, 40, 20, .05), 0 12px 32px rgba(60, 40, 20, .12);
+}
+
+/* ------------------------------------------------------------- 2. base */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+html { background: #efe6da; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 0;
+  font-family: var(--texto);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--tinta);
+}
+/* fondo de toda la web: el dibujo de la carretera, fijo mientras se hace scroll */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("../img/fondo-roda.jpg") 55% 60% / cover no-repeat;
+}
+
+h1, h2, h3 { margin: 0; font-weight: 500; line-height: 1.1; }
+h1, .titular { font-family: var(--display); font-weight: 400; letter-spacing: -.015em; }
+h1 em, .titular em { font-style: italic; color: var(--acento); }
+h3 { font-size: 1.12rem; font-weight: 600; }
+a { color: var(--tinta); text-underline-offset: 3px; }
+strong { font-weight: 650; }
+:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+
+.icono {
+  width: 18px; height: 18px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.icono.grande { width: 26px; height: 26px; }
+
+.antetitulo { margin: 0 0 14px; font-size: .74rem; letter-spacing: .22em; text-transform: uppercase; color: var(--tinta-2); }
+.intro { margin: 12px 0 0; max-width: 62ch; color: var(--tinta-2); }
+.nota { color: var(--piedra); font-size: .88rem; margin: 6px 0; }
+
+/* ---------------------------------------------------- 3. piezas comunes */
+.cristal-panel {
+  background: var(--cristal);
+  backdrop-filter: var(--desenfoque);
+  -webkit-backdrop-filter: var(--desenfoque);
+  border: 1px solid var(--cristal-borde);
+  border-radius: 24px;
+  box-shadow: var(--sombra);
+}
+/* tarjeta destacada: degradado arena → ámbar → calabaza */
+.tarjeta-oscura {
+  background: linear-gradient(135deg, rgba(234, 215, 189, .92), rgba(242, 200, 145, .92) 60%, rgba(232, 166, 108, .92));
+  backdrop-filter: var(--desenfoque);
+  -webkit-backdrop-filter: var(--desenfoque);
+  color: var(--tinta);
+  border: 1px solid var(--cristal-borde);
+  border-radius: 24px;
+  padding: 22px 24px;
+  box-shadow: var(--sombra);
+}
+.tarjeta-oscura h3 { font-family: var(--display); font-size: 1.35rem; font-weight: 400; margin-bottom: 8px; }
+.tarjeta-oscura p { color: var(--tinta-2); margin: 0 0 14px; font-size: .93rem; }
+.pildora-cristal {
+  background: var(--cristal); backdrop-filter: var(--desenfoque); -webkit-backdrop-filter: var(--desenfoque);
+  border: 1px solid var(--cristal-borde); border-radius: 999px; padding: 9px 18px; font-size: .9rem;
+}
+
+/* botones */
+button {
+  font: inherit;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 11px 20px;
+  font-size: .93rem;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--tinta);
+  background: transparent;
+  transition: background-color .2s, color .2s, border-color .2s, transform .2s;
+}
+button.oscuro { background: var(--tinta); color: #fbf6ef; }
+button.oscuro:hover { background: #1d1916; }
+/* botón principal de las tablas (Registrar devolución, Guardar cambios...) */
+button.primario { background: var(--tinta); color: #fbf6ef; }
+button.primario:hover { background: #1d1916; }
+button.cristal {
+  background: var(--cristal-fuerte); border-color: var(--cristal-borde);
+  backdrop-filter: var(--desenfoque); -webkit-backdrop-filter: var(--desenfoque);
+}
+button.cristal:hover { background: #fff; }
+button.cristal.claro { background: rgba(255, 255, 255, .55); border-color: rgba(255, 255, 255, .85); color: var(--tinta); }
+button.cristal.claro:hover { background: rgba(255, 255, 255, .85); }
+button.con-flecha { padding: 6px 6px 6px 22px; }
+button.con-flecha .circulo {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #fbf6ef; color: var(--tinta);
+}
+button.cristal.claro .circulo { background: #fbf6ef; }
+button.con-flecha:hover .circulo { transform: translateX(2px); }
+button.pequeno { font-size: .85rem; }
+button.pequeno .circulo { width: 30px; height: 30px; }
+button.ancho { width: 100%; justify-content: space-between; }
+button.peligro { border-color: rgba(184, 80, 62, .5); color: var(--taller); }
+button.peligro:hover { background: var(--taller); color: #fff; }
+button.enlace { padding: 4px 2px; text-decoration: underline; text-underline-offset: 3px; border-radius: 4px; }
+button.redondo {
+  width: 44px; height: 44px; padding: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .55); border-color: var(--cristal-borde);
+}
+button.redondo:hover { background: #fff; }
+
+/* formularios */
+label { display: flex; flex-direction: column; gap: 6px; font-size: .84rem; font-weight: 500; color: var(--tinta-2); }
+label small { font-weight: 400; font-size: .76rem; color: var(--piedra); }
+input, select {
+  font: inherit; font-size: .95rem;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(70, 55, 40, .16);
+  background: rgba(255, 255, 255, .72);
+  color: var(--tinta);
+  min-width: 0;
+  transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+input:hover, select:hover { background: rgba(255, 255, 255, .9); }
+input:focus, select:focus { outline: none; border-color: var(--tinta); background: #fff; box-shadow: 0 0 0 3px rgba(42, 36, 32, .1); }
+.fila { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.fila label { flex: 1 1 170px; max-width: 300px; }
+.fila label.ancho { flex: 3 1 280px; max-width: none; }
+.fila > label + button { margin-top: 26px; }
+.pila { display: flex; flex-direction: column; gap: 14px; }
+.aviso-error { background: rgba(184, 80, 62, .12); color: #a8432f; border-radius: 14px; padding: 10px 14px; margin: 12px 0 0; font-size: .92rem; }
+
+/* matrícula española con el nombre de la empresa (o la del coche) */
+.matricula {
+  display: inline-flex; align-items: stretch;
+  background: linear-gradient(#ffffff, #eef0f2);
+  border: 2px solid #1b1b1d;
+  border-radius: 7px;
+  overflow: hidden;
+  color: #141416;
+  font-family: var(--rotulo);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .18), inset 0 0 0 1px rgba(255, 255, 255, .8);
+}
+.matricula .ue {
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  background: #1f4fb8; color: #fff;
+  padding: .22em .26em .18em;
+  font-size: .5em;
+}
+.matricula .ue svg { width: 1.6em; height: 1.6em; }
+.matricula .texto { padding: .26em .5em .22em; font-size: 1.2em; letter-spacing: .09em; align-self: center; }
+.matricula.logo { font-size: 1.05rem; }
+.matricula.logo .texto { letter-spacing: .2em; padding-right: .35em; }
+.matricula.pequena { font-size: .7rem; border-width: 1.5px; border-radius: 5px; vertical-align: middle; }
+
+/* --------------------------------------------------------- 4. el marco */
+/* Cada vista (inicio, acceso y aplicación) ocupa toda la pantalla, sin marco.
+   La foto está fija en body::before; aquí solo va un velo crema (también
+   fijo) para que el contenido se lea bien encima de una foto tan oscura. */
+.marco {
+  position: relative;
+  min-height: 100vh;
+  isolation: isolate;
+  overflow-x: clip;      /* las tarjetas giradas del carrusel no crean scroll horizontal */
+}
+.marco::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(248, 242, 234, .82) 0%, rgba(248, 242, 234, .62) 38%,
+                              rgba(248, 242, 234, .72) 68%, rgba(248, 242, 234, .88) 100%);
+}
+/* en pantallas muy anchas el contenido no se estira de más */
+.marco > .barra, .marco > main, .acceso-contenido, .acceso-pie { max-width: 1440px; margin-inline: auto; }
+
+.barra {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 22px clamp(18px, 3vw, 34px);
+}
+.marca { display: flex; align-items: center; gap: 14px; }
+.lema { font-size: .74rem; letter-spacing: .24em; text-transform: uppercase; color: var(--tinta-2); }
+
+/* ---------------------------------------------- 4b. pantalla de inicio */
+/* Solo la foto, el logo, la frase y el botón «Empezar». Aquí la foto se ve
+   entera: un velo oscuro suave arriba para que el texto claro se lea bien. */
+.marco-inicio { display: flex; justify-content: center; text-align: center; color: #fbf5ec; }
+.marco-inicio::before {
+  background: linear-gradient(180deg, rgba(24, 18, 12, .62) 0%, rgba(24, 18, 12, .3) 50%,
+                              rgba(24, 18, 12, .12) 75%, rgba(24, 18, 12, .35) 100%);
+}
+.marco-inicio .lema { color: rgba(251, 245, 236, .85); }
+.marco-inicio .inicio-frase { text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
+.marco-inicio .inicio-frase em { color: #f0a75a; }
+.marco-inicio button.inicio-boton { background: #fbf5ec; color: var(--tinta); }
+.marco-inicio button.inicio-boton:hover { background: #fff; }
+.marco-inicio button.inicio-boton .circulo { background: var(--acento); color: #fff; }
+.inicio-contenido {
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+  padding: clamp(40px, 9vh, 110px) 24px 40px;
+  animation: aparecer .8s ease both;
+}
+.matricula.inicio-logo { font-size: clamp(1.6rem, 3.2vw, 2.4rem); }
+.inicio-contenido .lema { margin: -4px 0 0; }
+.inicio-frase { font-size: clamp(3rem, 8vw, 6.6rem); line-height: 1.02; margin-top: 10px; }
+button.inicio-boton { font-size: 1.05rem; padding: 8px 8px 8px 28px; margin-top: 10px;
+                      box-shadow: 0 14px 30px rgba(60, 40, 20, .25); }
+button.inicio-boton .circulo { width: 42px; height: 42px; }
+
+/* ------------------------------------------------------ 4c. acceso */
+.acceso-contenido {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) auto minmax(300px, 400px);
+  gap: clamp(20px, 3vw, 48px);
+  align-items: center;
+  padding: clamp(10px, 3vw, 40px) clamp(18px, 5vw, 70px) 30px;
+}
+.acceso-hero h1 { font-size: clamp(3rem, 7vw, 5.6rem); }
+.entradilla { max-width: 48ch; margin: 22px 0 30px; color: var(--tinta-2); font-size: 1.05rem; }
+.acciones-hero { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.lista-vertical {
+  display: flex; flex-direction: column; gap: 6px;
+  border-left: 1px solid rgba(42, 36, 32, .35);
+  padding-left: 14px;
+  font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--tinta-2);
+  align-self: start; margin-top: 30px;
+}
+.acceso-panel { padding: 28px 26px 22px; }
+.acceso-panel h2 { font-family: var(--display); font-weight: 400; font-size: 2rem; }
+/* cuentas de demostración, debajo del formulario */
+.separador-texto { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; color: var(--piedra); font-size: .82rem; }
+.separador-texto::before, .separador-texto::after { content: ""; flex: 1; height: 1px; background: var(--linea); }
+.demo-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.demo-botones button { padding: 9px 10px; font-size: .82rem; }
+.conexion { margin-top: 10px; font-size: .88rem; }
+.conexion summary { cursor: pointer; color: var(--piedra); }
+.conexion form { margin-top: 8px; }
+
+.acceso-pie {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, .7fr);
+  gap: 18px;
+  padding: 0 clamp(18px, 3vw, 34px) clamp(18px, 3vw, 30px);
+  align-items: stretch;
+}
+.roles { padding: 20px 24px; }
+.roles h3 { font-family: var(--display); font-weight: 400; font-size: 1.35rem; margin-bottom: 12px; }
+.roles ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.roles li { display: flex; gap: 12px; align-items: flex-start; font-size: .9rem; }
+.roles li .icono { width: 34px; height: 34px; padding: 8px; border-radius: 50%; background: rgba(255, 255, 255, .7); }
+.roles li strong { display: block; }
+.roles li span { color: var(--piedra); }
+.ventajas { display: grid; grid-template-columns: repeat(3, 1fr); padding: 20px 8px; }
+.ventajas div { display: flex; flex-direction: column; gap: 4px; padding: 0 16px; border-left: 1px solid var(--linea); }
+.ventajas div:first-child { border-left: none; }
+.ventajas strong { font-family: var(--display); font-weight: 400; font-size: 1.9rem; line-height: 1.1; margin-top: 6px; }
+.ventajas span { font-size: .84rem; color: var(--piedra); }
+
+/* ---------------------------------------------------- 5. aplicación */
+.pestanas {
+  display: flex; flex-wrap: wrap; gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--cristal); border: 1px solid var(--cristal-borde);
+  backdrop-filter: var(--desenfoque); -webkit-backdrop-filter: var(--desenfoque);
+}
+.pestanas button { padding: 9px 16px; font-size: .9rem; }
+.pestanas button:hover { background: rgba(255, 255, 255, .6); }
+.pestanas button.activa { background: var(--tinta); color: #fbf6ef; }
+.solo-movil { display: none !important; }
+
+.usuario { display: flex; align-items: center; gap: 12px; }
+.avatar {
+  width: 42px; height: 42px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--tinta); color: #fbf6ef; font-weight: 600; font-size: .9rem;
+}
+.quien { display: flex; flex-direction: column; line-height: 1.25; font-size: .88rem; }
+.quien span { color: var(--piedra); font-size: .8rem; }
+
+.rail {
+  position: fixed;
+  left: clamp(12px, 2vw, 28px);
+  top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 10px 8px;
+  border-radius: 999px;
+  z-index: 5;
+}
+.rail button { width: 46px; height: 46px; padding: 0; border-radius: 50%; }
+.rail button:hover { background: rgba(255, 255, 255, .7); }
+.rail button.activa { background: var(--tinta); color: #fbf6ef; }
+.rail .separador { width: 24px; height: 1px; background: var(--linea); margin: 4px 0; }
+.rail-texto { writing-mode: vertical-rl; transform: rotate(180deg); font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--piedra); padding: 6px 0; }
+
+main { padding: 6px clamp(18px, 3vw, 34px) 40px clamp(80px, 8vw, 110px); }
+.seccion { display: none; }
+.seccion.activa { display: block; animation: aparecer .45s ease; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Avisos: flotan arriba en el centro, así se ven aunque estés al final de la página.
+   Desaparecen solos a los 7 segundos o al pulsarlos. */
+#mensaje { display: none; position: fixed; top: 18px; left: 0; right: 0; z-index: 60;
+           width: fit-content; max-width: min(640px, calc(100% - 32px)); margin-inline: auto;
+           padding: 12px 18px; border-radius: 16px; font-weight: 500; cursor: pointer;
+           box-shadow: 0 16px 40px rgba(60, 40, 20, .22);
+           backdrop-filter: var(--desenfoque); -webkit-backdrop-filter: var(--desenfoque); }
+#mensaje.ok { display: block; background: rgba(229, 240, 226, .92); color: #3f7a49; border: 1px solid rgba(95, 148, 102, .35); }
+#mensaje.error { display: block; background: rgba(250, 230, 222, .95); color: #a8432f; border: 1px solid rgba(184, 80, 62, .35); }
+
+.cabecera { margin-bottom: 22px; }
+.cabecera .titular { font-size: clamp(2.3rem, 4.5vw, 3.4rem); }
+.cabecera > button { margin-top: 16px; }
+
+/* ------------------------------------------------- vehículos: cabecera */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; margin-bottom: 8px; }
+.hero .titular { font-size: clamp(2.6rem, 5.5vw, 4.4rem); }
+.hero .acciones-hero { margin-top: 22px; }
+.leyenda { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 220px; }
+.ley {
+  justify-content: space-between;
+  background: var(--cristal); border-color: var(--cristal-borde);
+  backdrop-filter: var(--desenfoque); -webkit-backdrop-filter: var(--desenfoque);
+  padding: 8px 10px 8px 16px;
+}
+.ley i { width: 9px; height: 9px; border-radius: 50%; margin-right: auto; }
+.ley span { min-width: 28px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .7); font-variant-numeric: tabular-nums; font-weight: 600; }
+.ley-DISPONIBLE i { background: var(--libre); }
+.ley-ALQUILADO i { background: var(--ocupado); }
+.ley-MANTENIMIENTO i { background: var(--taller); }
+.ley:hover { background: rgba(255, 255, 255, .8); }
+.ley.activa { background: var(--tinta); color: #fbf6ef; border-color: var(--tinta); }
+.ley.activa span { background: rgba(255, 255, 255, .15); }
+.ley-sucursal { margin-top: 4px; }
+
+/* ------------------------------------------------------ 6. carrusel 3D */
+.carrusel {
+  position: relative;
+  height: 500px;
+  perspective: 1600px;
+  margin: 0 -10px;
+  touch-action: pan-y;
+  user-select: none;
+  outline: none;
+}
+.carrusel:focus-visible { outline: 2px dashed rgba(42, 36, 32, .4); outline-offset: -6px; border-radius: 30px; }
+/* la pista no recibe clics: así llegan a las tarjetas laterales, que quedan
+   «detrás» de ella en profundidad 3D */
+.pista { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.pista > * { pointer-events: auto; }
+.tarjeta-coche {
+  --d: 0; --abs: 0;
+  position: absolute;
+  left: 50%; top: 16px;
+  width: 340px; height: 460px;
+  margin-left: -170px;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #f3ebdf;
+  border: 1px solid rgba(255, 255, 255, .7);
+  box-shadow: 0 30px 60px rgba(60, 40, 20, .28);
+  transform: translateX(calc(var(--d) * 70%)) translateZ(calc(var(--abs) * -170px))
+             rotateY(calc(var(--d) * -24deg)) scale(calc(1 - var(--abs) * .06));
+  z-index: calc(20 - var(--abs));
+  transition: transform .55s cubic-bezier(.2, .7, .2, 1), filter .55s, opacity .55s;
+  cursor: pointer;
+}
+.tarjeta-coche.lateral { filter: brightness(.86) saturate(.85); }
+.tarjeta-coche.lejos { opacity: 0; pointer-events: none; }
+.tarjeta-coche.actual { cursor: default; }
+.tarjeta-coche.actual:not(.sin-coche) .dibujo,
+.tarjeta-coche.actual:not(.sin-coche) .foto-coche { animation: llegar .6s ease; }
+@keyframes llegar { from { transform: translateX(-30px); opacity: .4; } to { transform: none; opacity: 1; } }
+
+/* Fondo de las tarjetas: un «estudio» liso como el de un concesionario, con la
+   pared, el suelo, un foco de luz detrás del coche y el nombre RODA en la pared */
+.escena {
+  position: absolute; inset: 0 0 auto 0; height: 62%; overflow: hidden;
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 70%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #e9dfd1 0%, #f4eee5 55%, #fbf8f3 100%);   /* sin línea de suelo: con las fotos se notaría a través del coche */
+}
+.escena::before {                       /* el nombre en la pared */
+  content: "RODA"; position: absolute; top: 15%; left: 0; right: 0; text-align: center;
+  font-family: var(--display); font-size: 4.6rem; letter-spacing: .2em; text-indent: .2em;
+  color: rgba(255, 255, 255, .8); text-shadow: 0 2px 0 rgba(140, 100, 60, .07);
+}
+.escena::after {                        /* sombra suave del coche en el suelo */
+  content: ""; position: absolute; left: 16%; right: 16%; bottom: 1%; height: 26px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(77, 68, 60, .22), rgba(77, 68, 60, 0));
+}
+.tarjeta-coche.est-MANTENIMIENTO .escena { filter: saturate(.6); }
+/* Foto real del coche. Las fotos tienen fondo blanco: con «multiply» el blanco
+   desaparece y el coche queda sobre el estudio de la tarjeta, con su sombra. */
+.foto-coche { position: absolute; left: 6%; right: 6%; top: 66px; bottom: 41.5%; mix-blend-mode: multiply; }
+.foto-coche img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block;
+                  user-select: none; -webkit-user-drag: none; }
+.tarjeta-coche.est-MANTENIMIENTO .foto-coche img { filter: grayscale(.7) brightness(.95); }
+/* alquilado: el coche no está, solo queda su «fantasma» */
+.tarjeta-coche.est-ALQUILADO .foto-coche img { filter: grayscale(1); opacity: .22; }
+/* el coche se apoya en el suelo del estudio, por encima del panel de datos */
+.dibujo { position: absolute; left: 9%; right: 9%; bottom: 40%; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .25)); }
+.dibujo svg { width: 100%; height: auto; display: block; }
+.tarjeta-coche.est-MANTENIMIENTO .dibujo svg { filter: grayscale(.55) brightness(.92); }
+
+.chip-estado {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 14px; border-radius: 999px;
+  background: rgba(42, 36, 32, .42); color: #fff;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  font-size: .8rem; font-weight: 500; white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, .25);
+}
+.chip-estado::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c, #fff); }
+.est-DISPONIBLE .chip-estado { --c: #8be3a0; }
+.est-ALQUILADO .chip-estado { --c: #ffcd7a; }
+.est-MANTENIMIENTO .chip-estado { --c: #ff9b86; }
+
+.btn-menu {
+  position: absolute; top: 10px; right: 10px;
+  width: 38px; height: 38px; padding: 0; border-radius: 50%;
+  background: rgba(42, 36, 32, .42); color: #fff; border-color: rgba(255, 255, 255, .25);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.btn-menu:hover { background: rgba(42, 36, 32, .7); }
+.menu-gestion {
+  position: absolute; top: 56px; right: 10px; left: 10px; z-index: 3;
+  padding: 14px; display: flex; flex-direction: column; gap: 8px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .9);
+}
+.menu-gestion > button { justify-content: flex-start; background: rgba(255, 255, 255, .8); border-color: var(--linea); }
+.menu-gestion > button:hover { background: #fff; }
+.menu-gestion > button.peligro { color: var(--taller); }
+.menu-gestion form { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.menu-gestion form button { background: var(--tinta); color: #fbf6ef; }
+
+.info-coche {
+  position: absolute; left: 10px; right: 10px; bottom: 10px;
+  padding: 16px 18px 16px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .82);
+  backdrop-filter: var(--desenfoque); -webkit-backdrop-filter: var(--desenfoque);
+  border: 1px solid rgba(255, 255, 255, .7);
+}
+.info-coche .linea-sup { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.info-coche .contador { font-size: .8rem; color: var(--piedra); font-variant-numeric: tabular-nums; }
+.info-coche h3 { font-family: var(--display); font-weight: 400; font-size: 1.65rem; }
+.info-coche .datos { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; color: var(--tinta-2); font-size: .9rem; }
+.info-coche .precio { font-weight: 650; color: var(--tinta); white-space: nowrap; }
+.info-coche .lugar { display: inline-flex; align-items: center; gap: 4px; color: var(--piedra); }
+.info-coche .lugar .icono { width: 14px; height: 14px; }
+.info-coche .acciones { margin-top: 12px; display: flex; gap: 8px; }
+.info-coche .acciones button { flex: 1; }
+.info-coche .aviso-plaza { margin: 12px 0 0; font-size: .86rem; color: var(--piedra); }
+
+.mandos { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 6px 0 26px; }
+.barra-mando { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 999px; min-width: min(440px, 100%); }
+.miniatura { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff; flex: none;
+             display: grid; place-items: center; background: linear-gradient(180deg, #e8dccb 0%, #fbf8f3 100%); }
+.miniatura svg { width: 38px; height: auto; }
+.miniatura img { width: 40px; height: 30px; object-fit: contain; mix-blend-mode: multiply; }
+.mando-texto { display: flex; flex-direction: column; line-height: 1.25; flex: 1; min-width: 0; }
+.mando-texto strong { font-family: var(--display); font-weight: 400; font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mando-texto span { font-size: .8rem; color: var(--piedra); }
+.puntos { display: flex; gap: 6px; }
+.puntos i { width: 6px; height: 6px; border-radius: 999px; background: rgba(42, 36, 32, .28); transition: width .3s, background-color .3s; }
+.puntos i.activo { width: 20px; background: var(--tinta); }
+.vacio-carrusel { position: absolute; inset: 40px 0; display: grid; place-items: center; text-align: center; color: var(--tinta-2); padding: 0 20px; }
+.vacio-carrusel p { max-width: 42ch; background: var(--cristal-fuerte); border-radius: 20px; padding: 20px 24px; }
+
+.fila-paneles { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); padding: 20px 6px; margin-bottom: 18px; }
+.cifras > div { padding: 0 18px; border-left: 1px solid var(--linea); display: flex; flex-direction: column; gap: 2px; }
+.cifras > div:first-child { border-left: none; }
+.cifras .icono { color: var(--tinta-2); }
+.cifras strong { font-family: var(--display); font-weight: 400; font-size: 2rem; line-height: 1.15; margin-top: 6px; }
+.cifras span { font-size: .84rem; color: var(--piedra); }
+
+.desplegable { padding: 18px 22px; margin-bottom: 18px; }
+.desplegable > summary { cursor: pointer; font-weight: 600; }
+.desplegable[open] > summary { margin-bottom: 8px; }
+
+/* ---------------------------------------------------- 7. otras secciones */
+.alquilar { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr); gap: 18px; align-items: start; }
+#formAlquiler { padding: 22px 24px; }
+#formAlquiler h3 { font-family: var(--display); font-weight: 400; font-size: 1.5rem; margin-bottom: 16px; }
+.pie-alquiler { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-top: 20px; }
+.presupuesto { margin: 0; color: var(--tinta-2); }
+.presupuesto strong { font-family: var(--display); font-weight: 400; font-size: 1.9rem; color: var(--tinta); margin-left: 4px; }
+.pasos ol { list-style: none; counter-reset: paso; margin: 6px 0 16px; padding: 0; display: grid; gap: 10px; }
+.pasos li { counter-increment: paso; position: relative; padding-left: 38px; font-size: .92rem; color: var(--tinta-2); min-height: 26px; }
+.pasos li::before {
+  content: counter(paso);
+  position: absolute; left: 0; top: -1px;
+  width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #fbf6ef; color: var(--tinta); font-size: .8rem; font-weight: 700;
+}
+.pasos strong { color: var(--tinta); }
+
+.filtros { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin: 28px 0 14px; }
+.filtros h3 { flex-basis: 100%; font-family: var(--display); font-weight: 400; font-size: 1.5rem; }
+.filtros label { min-width: 210px; }
+
+.tabla-scroll { overflow-x: auto; }
+.tabla-scroll.cristal-panel { padding: 6px 8px; }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
+th { font-size: .78rem; font-weight: 600; letter-spacing: .04em; color: var(--piedra); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(255, 255, 255, .35); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.vacio { text-align: center; color: var(--piedra); padding: 34px 20px; }
+.acciones-tabla { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.acciones-tabla button { padding: 7px 14px; font-size: .86rem; }
+.acciones-tabla button.enlace { padding: 7px 2px; }
+small.recargo { display: block; color: #c0702c; font-size: .76rem; }
+tr.detalle td, tr.detalle:hover td { background: rgba(255, 255, 255, .45); }
+tr.detalle .presupuesto { flex-basis: 100%; margin: 4px 0; }
+ol.pagos { margin: 4px 0; padding-left: 22px; }
+
+.etiqueta { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; background: rgba(255, 255, 255, .7); }
+.etiqueta::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.est-ACTIVO.etiqueta { color: #c0702c; }
+.est-FINALIZADO.etiqueta { color: #3f7a49; }
+.est-CANCELADO.etiqueta { color: var(--piedra); }
+
+.servicios { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.servicios li {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 18px 20px;
+  background: var(--cristal); border: 1px solid var(--cristal-borde); border-radius: 22px;
+  backdrop-filter: var(--desenfoque); -webkit-backdrop-filter: var(--desenfoque);
+  box-shadow: var(--sombra);
+}
+.servicios li strong { font-family: var(--display); font-weight: 400; font-size: 1.3rem; }
+.servicios li span { color: var(--piedra); font-size: .9rem; }
+.servicios li .estado-servicio { margin-top: 8px; display: inline-flex; align-items: center; gap: 7px; color: #3f7a49; font-weight: 600; }
+.servicios li .estado-servicio::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px rgba(95, 148, 102, .18); }
+.servicios li.caido .estado-servicio { color: #a8432f; }
+.enlaces-api { padding: 14px 20px; }
+.enlaces-api p { margin: 4px 0; color: var(--tinta-2); }
+
+.ayuda { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+.ayuda .cristal-panel { padding: 22px 24px; }
+.ayuda .completo { grid-column: 1 / -1; }
+.ayuda h3 { font-family: var(--display); font-weight: 400; font-size: 1.45rem; margin-bottom: 12px; }
+.ayuda p { margin: 0 0 10px; }
+.ejemplo { background: rgba(255, 255, 255, .6); border-radius: 14px; padding: 10px 14px; font-size: .92rem; }
+.tabla-simple td:not(:first-child), .tabla-simple th:not(:first-child) { text-align: center; }
+.estados, .faq { margin: 0; }
+.estados dt, .faq dt { font-weight: 650; margin-top: 12px; display: flex; align-items: center; gap: 8px; }
+.estados dt:first-child, .faq dt:first-child { margin-top: 0; }
+.estados dd, .faq dd { margin: 2px 0 0; color: var(--tinta-2); font-size: .93rem; }
+.punto { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.punto.DISPONIBLE { background: var(--libre); }
+.punto.ALQUILADO { background: var(--ocupado); }
+.punto.MANTENIMIENTO { background: var(--taller); }
+
+/* --------------------------------------------------------- 8. extras */
+/* buscador de coches (en la columna de la leyenda) */
+.ley-buscar { margin-top: 4px; }
+.buscador { position: relative; display: block; }
+.buscador .icono { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--piedra); pointer-events: none; }
+.buscador input { width: 100%; padding-left: 40px; }
+
+/* avisos de arriba: entran deslizándose y su icono se dibuja solo */
+#mensaje.ok, #mensaje.error { display: flex; align-items: center; gap: 10px;
+                              animation: mensaje-entra .45s cubic-bezier(.2, .8, .2, 1.15); }
+.icono-mensaje { width: 22px; height: 22px; stroke-width: 2; stroke-dasharray: 80; stroke-dashoffset: 80;
+                 animation: trazar .7s .15s ease forwards; }
+@keyframes mensaje-entra { from { opacity: 0; transform: translateY(-10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes trazar { to { stroke-dashoffset: 0; } }
+
+/* alquileres con retraso */
+.aviso-retrasos {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px;
+  margin: 26px 0 0; padding: 14px 18px; border-radius: 18px;
+  background: rgba(250, 230, 222, .9); color: #a8432f; border: 1px solid rgba(184, 80, 62, .35);
+  backdrop-filter: var(--desenfoque); -webkit-backdrop-filter: var(--desenfoque);
+  animation: mensaje-entra .45s ease;
+}
+.aviso-retrasos > .icono { width: 26px; height: 26px; }
+.aviso-retrasos p { margin: 0; flex: 1 1 320px; }
+tr.retrasado td { background: rgba(184, 80, 62, .07); }
+tr.retrasado td:first-child { box-shadow: inset 3px 0 0 var(--taller); }
+small.retraso { display: block; color: var(--taller); font-size: .76rem; font-weight: 650; }
+.tarjeta-coche.con-retraso .chip-estado { --c: #ff8a7a; background: rgba(170, 70, 50, .62); }
+.tarjeta-coche.con-retraso .aviso-plaza { color: var(--taller); font-weight: 600; }
+
+/* fila recién alquilada, devuelta o cancelada: se ilumina un momento */
+tr.resaltada td { animation: fila-ok 2.2s ease; }
+@keyframes fila-ok { 0%, 35% { background: rgba(95, 148, 102, .22); } 100% { background: transparent; } }
+
+/* resguardo (ticket) del alquiler o de la devolución */
+.ticket { border: none; padding: 0; background: transparent; width: min(440px, calc(100vw - 32px)); max-width: none; overflow: visible; }
+.ticket::backdrop { background: rgba(42, 36, 32, .45); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.ticket[open] .ticket-papel { animation: ticket-entra .5s cubic-bezier(.2, .8, .2, 1.12); }
+@keyframes ticket-entra { from { opacity: 0; transform: translateY(28px) scale(.95); } to { opacity: 1; transform: none; } }
+.ticket-papel {
+  background: #fdfaf5; color: var(--tinta);
+  border-radius: 24px; padding: 24px 26px 22px;
+  box-shadow: 0 30px 70px rgba(30, 20, 10, .35);
+  text-align: center;
+}
+.ticket-cabecera { display: flex; justify-content: space-between; align-items: center; }
+.matricula.ticket-logo { font-size: .85rem; }
+.matricula.ticket-logo .texto { letter-spacing: .2em; }
+.ticket-numero { font-size: .85rem; color: var(--piedra); font-variant-numeric: tabular-nums; }
+.marca-ok { display: block; width: 64px; height: 64px; margin: 16px auto 6px;
+            fill: none; stroke: var(--libre); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.marca-ok circle, .marca-ok path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ticket[open] .marca-ok circle { animation: trazar .6s .25s ease forwards; }
+.ticket[open] .marca-ok path { animation: trazar .4s .8s ease forwards; }
+.ticket-papel h3 { font-family: var(--display); font-weight: 400; font-size: 1.7rem; }
+.ticket-datos { margin: 16px 0 0; text-align: left; }
+.ticket-fila { display: flex; justify-content: space-between; align-items: center; gap: 16px;
+               padding: 7px 0; border-bottom: 1px solid var(--linea); font-size: .92rem; }
+.ticket-fila dt { color: var(--piedra); }
+.ticket-fila dd { margin: 0; text-align: right; font-weight: 500; }
+.ticket-total { display: flex; justify-content: space-between; align-items: baseline;
+                margin-top: 14px; padding-top: 14px; border-top: 2px dashed rgba(70, 55, 40, .25); }
+.ticket-total strong { font-family: var(--display); font-weight: 400; font-size: 2rem; }
+.ticket-nota { text-align: left; }
+.ticket-acciones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+/* ------------------------------------- 9. pantallas pequeñas e impresión */
+@media (max-width: 1180px) {
+  .acceso-contenido { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); }
+  .lista-vertical { display: none; }
+  .acceso-pie { grid-template-columns: 1fr 1fr; }
+  .acceso-pie .tarjeta-oscura { grid-column: 1 / -1; }
+  .barra { justify-content: center; }
+  .pestanas { order: 3; }
+}
+@media (max-width: 860px) {
+  .acceso-contenido { grid-template-columns: 1fr; }
+  .acceso-pie { grid-template-columns: 1fr; }
+  .rail { display: none; }
+  .solo-movil { display: inline-flex !important; }
+  main { padding-left: clamp(14px, 3vw, 34px); padding-right: clamp(14px, 3vw, 34px); }
+  .hero, .alquilar, .fila-paneles { grid-template-columns: 1fr; }
+  .leyenda { flex-direction: row; flex-wrap: wrap; }
+  .tarjeta-coche { width: 290px; height: 450px; margin-left: -145px; }
+  .foto-coche { top: 64px; bottom: 47%; }          /* en pantallas estrechas el panel de datos es más alto */
+  .escena::before { font-size: 3.6rem; }
+  .carrusel { height: 485px; }
+  .info-coche h3 { font-size: 1.4rem; }
+  .info-coche .datos { flex-wrap: wrap; gap: 2px 10px; font-size: .86rem; }
+  .dibujo { bottom: 44%; }
+  .cifras { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cifras > div { padding: 0 10px; }
+  .cifras strong { font-size: 1.6rem; }
+  .ventajas { grid-template-columns: 1fr; gap: 14px; }
+  .ventajas div { border-left: none; }
+}
+@media (max-width: 420px) {
+  .demo-botones { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  body { padding: 0; }
+  .marco { border-radius: 0; min-height: 100vh; }
+  .pestanas { overflow-x: auto; flex-wrap: nowrap; max-width: 100%; }
+  .pestanas button { white-space: nowrap; }
+  .quien { display: none; }
+  .tarjeta-coche { width: 270px; margin-left: -135px; }
+  .tarjeta-coche { transform: translateX(calc(var(--d) * 88%)) translateZ(calc(var(--abs) * -170px))
+                              rotateY(calc(var(--d) * -24deg)) scale(calc(1 - var(--abs) * .06)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  /* sin animaciones, los iconos que «se dibujan» aparecen ya dibujados */
+  .icono-mensaje, .marca-ok circle, .marca-ok path { stroke-dashoffset: 0 !important; }
+}
+/* Al imprimir solo sale el resguardo */
+@media print {
+  html, body { background: #fff; padding: 0; }
+  body::before, .marco { display: none !important; }
+  .ticket { position: static; width: 100%; }
+  .ticket-papel { box-shadow: none; border: 1px solid #ccc; }
+  .ticket-acciones { display: none; }
+}
+
+/* error del formulario «Añadir un vehículo»: se ve justo debajo del formulario */
+.aviso-formulario { margin-top: 12px; padding: 10px 14px; border-radius: 12px; font-weight: 500;
+                    background: rgba(250, 230, 222, .95); color: #a8432f; border: 1px solid rgba(184, 80, 62, .35); }

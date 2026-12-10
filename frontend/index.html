@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RODA · Alquiler de vehículos</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+  <!-- config.js lo genera el servicio web: indica la dirección de la API (puede no existir) -->
+  <script src="config.js"></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+
+<!-- Iconos (se reutilizan con <use href="#i-...">) -->
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-coche" viewBox="0 0 24 24"><path d="M5 17h14M6 17v2M18 17v2M3 13l2-6a2 2 0 0 1 2-1.5h10A2 2 0 0 1 19 7l2 6v4H3z M7.5 13.5h.01M16.5 13.5h.01"/></symbol>
+  <symbol id="i-llave" viewBox="0 0 24 24"><path d="M14 10a4 4 0 1 0-3.8 4H11l2 2h2v2h2v2h3v-3l-5.2-5.2A4 4 0 0 0 14 10zM9.5 8.5h.01"/></symbol>
+  <symbol id="i-personas" viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></symbol>
+  <symbol id="i-edificio" viewBox="0 0 24 24"><path d="M4 21V5l8-3 8 3v16M2 21h20M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4"/></symbol>
+  <symbol id="i-insignia" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.2 8.5-7 10-3.8-1.5-7-5-7-10V6zM9 12l2 2 4-4"/></symbol>
+  <symbol id="i-pulso" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+  <symbol id="i-ayuda" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.2-2.5 4M12 17.2h.01"/></symbol>
+  <symbol id="i-salir" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-atras" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-adelante" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-puntos" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-lugar" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24"><path d="M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-rayo" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-escudo-coche" viewBox="0 0 24 24"><path d="M4 12l8-8 8 8M6 10v10h12V10M10 20v-5h4v5"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l2.7 2.7L16 10"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19zM12 10v4.5M12 17.5h.01"/></symbol>
+  <symbol id="i-buscar" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5l-4.5-4.5"/></symbol>
+  <symbol id="i-imprimir" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></symbol>
+  <!-- círculo de estrellas de la UE para las matrículas -->
+  <symbol id="i-ue" viewBox="0 0 20 20">
+    <g fill="#ffd34d"><circle cx="10" cy="3.2" r="1.05"/><circle cx="13.4" cy="4.1" r="1.05"/><circle cx="15.9" cy="6.6" r="1.05"/><circle cx="16.8" cy="10" r="1.05"/><circle cx="15.9" cy="13.4" r="1.05"/><circle cx="13.4" cy="15.9" r="1.05"/><circle cx="10" cy="16.8" r="1.05"/><circle cx="6.6" cy="15.9" r="1.05"/><circle cx="4.1" cy="13.4" r="1.05"/><circle cx="3.2" cy="10" r="1.05"/><circle cx="4.1" cy="6.6" r="1.05"/><circle cx="6.6" cy="4.1" r="1.05"/></g>
+  </symbol>
+</svg>
+
+<!-- ====================================================== PANTALLA DE INICIO -->
+<div id="vistaInicio" class="marco marco-inicio">
+  <div class="inicio-contenido">
+    <span class="matricula logo inicio-logo" aria-label="RODA"><span class="ue" aria-hidden="true"><svg><use href="#i-ue"/></svg>E</span><span class="texto" data-empresa>RODA</span></span>
+    <p class="lema" data-lema>Alquiler de vehículos</p>
+    <h1 class="inicio-frase">Cada kilómetro,<br><em>bajo control.</em></h1>
+    <button id="btnEmpezar" type="button" class="oscuro con-flecha inicio-boton">Empezar
+      <span class="circulo"><svg class="icono"><use href="#i-flecha"/></svg></span></button>
+  </div>
+</div>
+
+<!-- ================================================================ ACCESO -->
+<div id="vistaLogin" class="marco marco-acceso" hidden>
+  <header class="barra">
+    <div class="marca">
+      <span class="matricula logo" aria-hidden="true"><span class="ue"><svg><use href="#i-ue"/></svg>E</span><span class="texto" data-empresa>RODA</span></span>
+      <span class="lema" data-lema>Alquiler de vehículos</span>
+    </div>
+  </header>
+
+  <div class="acceso-contenido">
+    <div class="acceso-hero">
+      <p class="antetitulo">Alquiler — Flota — Sucursales</p>
+      <h1>Coches listos<br>para <em>salir</em></h1>
+      <p class="entradilla">Consulta qué coches están libres, alquílalos, registra las devoluciones y cobra
+        al momento. Sin hojas de cálculo ni papeles, y sin que un coche se alquile dos veces a la vez.</p>
+    </div>
+
+    <aside class="lista-vertical" aria-label="Ventajas">
+      <span>Sin dobles reservas</span><span>Cobro al instante</span><span>Recargos automáticos</span><span>Acceso seguro</span>
+    </aside>
+
+    <div class="acceso-panel cristal-panel">
+      <h2>Entrar</h2>
+      <p class="nota">Usa el email y la contraseña de tu cuenta.</p>
+      <form id="formLogin" class="pila">
+        <label>Email <input id="loginEmail" type="email" autocomplete="username" required></label>
+        <label>Contraseña <input id="loginPassword" type="password" autocomplete="current-password" required></label>
+        <button class="oscuro con-flecha ancho" type="submit">Entrar
+          <span class="circulo"><svg class="icono"><use href="#i-flecha"/></svg></span></button>
+      </form>
+      <p id="errorLogin" class="aviso-error" role="alert" hidden></p>
+
+      <!-- cuentas de demostración: debajo del formulario, en pequeño -->
+      <div class="demo">
+        <p class="separador-texto"><span>¿Solo quieres echar un vistazo?</span></p>
+        <div class="demo-botones">
+          <button type="button" class="cristal pequeno" data-cuenta="empleado@empresa.com|Empleado123">
+            <svg class="icono"><use href="#i-llave"/></svg>Probar como empleado</button>
+          <button type="button" class="cristal pequeno" data-cuenta="admin@empresa.com|Admin1234">
+            <svg class="icono"><use href="#i-insignia"/></svg>Probar como administrador</button>
+        </div>
+      </div>
+      <p class="nota">Los clientes reciben su cuenta cuando un empleado los registra en la oficina.</p>
+      <details class="conexion">
+        <summary>Conexión con la API</summary>
+        <p class="nota">Solo hace falta cambiarla si la API está en otro ordenador.</p>
+        <form id="formConexion" class="fila">
+          <label>Dirección de la API <input id="baseUrl" type="url" required></label>
+          <button type="submit" class="cristal">Guardar</button>
+        </form>
+        <p id="estadoConexion" class="nota"></p>
+      </details>
+    </div>
+  </div>
+
+  <div class="acceso-pie">
+    <div class="cristal-panel roles">
+      <h3>¿Quién usa <span data-empresa>RODA</span>?</h3>
+      <ul>
+        <li><svg class="icono"><use href="#i-llave"/></svg><div><strong>Empleados</strong>
+          <span>Registran clientes, alquilan y reciben los coches en el mostrador.</span></div></li>
+        <li><svg class="icono"><use href="#i-insignia"/></svg><div><strong>Administradores</strong>
+          <span>Además gestionan la flota, las sucursales y el personal.</span></div></li>
+        <li><svg class="icono"><use href="#i-personas"/></svg><div><strong>Clientes</strong>
+          <span>Ven los coches disponibles y su historial de alquileres.</span></div></li>
+      </ul>
+    </div>
+    <div class="cristal-panel ventajas">
+      <div><svg class="icono"><use href="#i-escudo-coche"/></svg><strong>0</strong><span>dobles reservas posibles</span></div>
+      <div><svg class="icono"><use href="#i-rayo"/></svg><strong>1 clic</strong><span>para alquilar y cobrar</span></div>
+      <div><svg class="icono"><use href="#i-reloj"/></svg><strong>×1,5</strong><span>recargo por día de retraso</span></div>
+    </div>
+    <div class="tarjeta-oscura">
+      <svg class="icono grande"><use href="#i-candado"/></svg>
+      <h3>Tus datos, protegidos</h3>
+      <p>Contraseñas cifradas y sesiones que caducan en una hora. Cada cliente solo ve lo suyo.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ APLICACIÓN -->
+<div id="vistaApp" class="marco" hidden>
+  <header class="barra">
+    <div class="marca">
+      <span class="matricula logo" aria-hidden="true"><span class="ue"><svg><use href="#i-ue"/></svg>E</span><span class="texto" data-empresa>RODA</span></span>
+      <span class="lema" data-lema>Alquiler de vehículos</span>
+    </div>
+
+    <nav id="pestanas" class="pestanas" aria-label="Secciones">
+      <button data-tab="vehiculos">Vehículos</button>
+      <button data-tab="alquileres" data-roles="EMPLEADO ADMINISTRADOR">Alquileres</button>
+      <button data-tab="clientes" data-roles="EMPLEADO ADMINISTRADOR">Clientes</button>
+      <button data-tab="historial" data-roles="CLIENTE">Mis alquileres</button>
+      <button data-tab="sucursales">Sucursales</button>
+      <button data-tab="empleados" data-roles="ADMINISTRADOR">Empleados</button>
+      <button data-tab="sistema" class="solo-movil">Estado del sistema</button>
+      <button data-tab="ayuda" class="solo-movil">Ayuda</button>
+    </nav>
+
+    <div class="usuario">
+      <span class="avatar" id="usuarioIniciales" aria-hidden="true"></span>
+      <span class="quien"><strong id="usuarioNombre"></strong><span id="usuarioRol"></span></span>
+      <button id="btnSalir" class="oscuro con-flecha pequeno">Salir
+        <span class="circulo"><svg class="icono"><use href="#i-salir"/></svg></span></button>
+    </div>
+  </header>
+
+  <!-- barra lateral flotante -->
+  <aside class="rail cristal-panel" aria-label="Accesos rápidos">
+    <button data-tab="vehiculos" title="Vehículos"><svg class="icono"><use href="#i-coche"/></svg><span class="oculto">Vehículos</span></button>
+    <button data-tab="ayuda" title="Ayuda"><svg class="icono"><use href="#i-ayuda"/></svg><span class="oculto">Ayuda</span></button>
+    <button data-tab="sistema" title="Estado del sistema"><svg class="icono"><use href="#i-pulso"/></svg><span class="oculto">Estado del sistema</span></button>
+    <span class="separador"></span>
+    <span class="rail-texto">Ayuda y estado</span>
+  </aside>
+
+  <main>
+    <div id="mensaje" role="status" aria-live="polite"></div>
+
+    <!-- ======================================================= VEHÍCULOS -->
+    <section id="vehiculos" class="seccion">
+      <div class="hero">
+        <div>
+          <p class="antetitulo">Flota — Matrículas — Estados</p>
+          <h2 class="titular">La flota,<br>lista para <em>salir</em></h2>
+          <p class="intro">Desliza para ver todos los coches o búscalos por matrícula, marca o modelo. Cada tarjeta muestra su matrícula, el precio por día
+            y si está libre, alquilado o en el taller.
+            <span data-roles="EMPLEADO ADMINISTRADOR">Pulsa <strong>Alquilar</strong> en un coche libre para empezar un alquiler.</span>
+            <span data-roles="ADMINISTRADOR">Con el botón <strong>···</strong> de cada coche lo gestionas.</span></p>
+          <div class="acciones-hero">
+            <button class="oscuro con-flecha" data-ir="alquileres" data-roles="EMPLEADO ADMINISTRADOR">Nuevo alquiler
+              <span class="circulo"><svg class="icono"><use href="#i-flecha"/></svg></span></button>
+            <button class="cristal" data-ir="ayuda"><svg class="icono"><use href="#i-ayuda"/></svg>Cómo funciona</button>
+          </div>
+        </div>
+        <div class="leyenda" id="leyenda" aria-label="Filtrar por estado">
+          <button class="ley activa" data-estado="">Todos <span id="cTodos">0</span></button>
+          <button class="ley ley-DISPONIBLE" data-estado="DISPONIBLE"><i></i>Libres <span id="cDISPONIBLE">0</span></button>
+          <button class="ley ley-ALQUILADO" data-estado="ALQUILADO"><i></i>Alquilados <span id="cALQUILADO">0</span></button>
+          <button class="ley ley-MANTENIMIENTO" data-estado="MANTENIMIENTO"><i></i>En el taller <span id="cMANTENIMIENTO">0</span></button>
+          <label class="ley-buscar">Buscar un coche
+            <span class="buscador"><svg class="icono"><use href="#i-buscar"/></svg>
+              <input id="buscarVehiculo" type="search" placeholder="Matrícula, marca o modelo" autocomplete="off"></span>
+          </label>
+          <label class="ley-sucursal">Sucursal
+            <select id="fSucursalVehiculo"><option value="">Todas</option></select>
+          </label>
+        </div>
+      </div>
+
+      <!-- carrusel 3D de coches -->
+      <div id="carrusel" class="carrusel" tabindex="0" role="region"
+           aria-roledescription="carrusel" aria-label="Vehículos de la flota (usa las flechas del teclado)">
+        <div id="pista" class="pista"></div>
+      </div>
+      <div class="mandos">
+        <div class="barra-mando cristal-panel">
+          <button id="btnAnterior" class="redondo" aria-label="Coche anterior"><svg class="icono"><use href="#i-atras"/></svg></button>
+          <span id="miniatura" class="miniatura" aria-hidden="true"></span>
+          <span class="mando-texto"><strong id="mandoTitulo"></strong><span id="mandoSub"></span></span>
+          <button id="btnSiguiente" class="redondo" aria-label="Coche siguiente"><svg class="icono"><use href="#i-adelante"/></svg></button>
+        </div>
+        <div id="puntos" class="puntos" aria-hidden="true"></div>
+      </div>
+
+      <div class="fila-paneles">
+        <div class="cristal-panel cifras" id="cifras"></div>
+        <details class="cristal-panel desplegable" data-roles="ADMINISTRADOR">
+          <summary>Añadir un vehículo a la flota</summary>
+          <p class="nota">El coche aparecerá libre en la sucursal que elijas.</p>
+          <form id="formVehiculo" class="fila">
+            <label>Matrícula <input name="matricula" placeholder="7425KTV" required maxlength="9" autocomplete="off">
+              <small>4 números y 3 consonantes (sin vocales, Ñ ni Q)</small></label>
+            <label>Marca <input name="marca" placeholder="Seat" required></label>
+            <label>Modelo <input name="modelo" placeholder="León" required></label>
+            <label>Precio por día (€) <input name="precioDia" type="number" min="1" step="0.01" placeholder="40" required></label>
+            <label>Sucursal <select name="sucursalId" class="selector-sucursal" required></select></label>
+            <button class="oscuro" type="submit">Añadir vehículo</button>
+          </form>
+          <p id="avisoVehiculo" class="aviso-formulario" role="alert" hidden></p>
+        </details>
+        <div class="tarjeta-oscura" data-roles="EMPLEADO CLIENTE">
+          <h3>¿Primera vez aquí?</h3>
+          <p>En la guía tienes qué significa cada estado y cómo se calcula el precio.</p>
+          <button class="cristal claro con-flecha" data-ir="ayuda">Abrir la guía
+            <span class="circulo"><svg class="icono"><use href="#i-flecha"/></svg></span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== ALQUILERES -->
+    <section id="alquileres" class="seccion">
+      <div class="cabecera">
+        <p class="antetitulo">Mostrador</p>
+        <h2 class="titular">Alquileres</h2>
+        <p class="intro">Crea alquileres nuevos y registra las devoluciones. El sistema calcula el precio,
+          lo cobra al momento y comprueba que nadie más se lleve el mismo coche.</p>
+      </div>
+
+      <div class="alquilar">
+        <form id="formAlquiler" class="cristal-panel">
+          <h3>Nuevo alquiler</h3>
+          <div class="fila">
+            <label>Cliente <select name="clienteId" id="selClienteAlquiler" required></select></label>
+            <label>Vehículo libre <select name="vehiculoId" id="selVehiculoAlquiler" required></select></label>
+            <label>Recogida <input name="fechaInicio" id="fechaInicio" type="date" required></label>
+            <label>Devolución prevista <input name="fechaFin" id="fechaFin" type="date" required></label>
+            <label>Forma de pago
+              <select name="metodoPago">
+                <option value="TARJETA">Tarjeta</option>
+                <option value="EFECTIVO">Efectivo</option>
+                <option value="TRANSFERENCIA">Transferencia</option>
+              </select>
+            </label>
+          </div>
+          <div class="pie-alquiler">
+            <p id="presupuesto" class="presupuesto">Elige vehículo y fechas para ver el importe.</p>
+            <button class="oscuro con-flecha" type="submit">Alquilar y cobrar
+              <span class="circulo"><svg class="icono"><use href="#i-flecha"/></svg></span></button>
+          </div>
+        </form>
+
+        <aside class="tarjeta-oscura pasos">
+          <h3>Cómo alquilar un vehículo</h3>
+          <ol>
+            <li>Elige al <strong>cliente</strong>. Si no aparece, regístralo antes en «Clientes».</li>
+            <li>Elige un <strong>coche libre</strong>. Solo salen los que se pueden alquilar ahora.</li>
+            <li>Marca las <strong>fechas</strong>. El importe se calcula solo: días × precio por día.</li>
+            <li>Pulsa <strong>Alquilar y cobrar</strong>. Se cobra al momento y el coche queda reservado.</li>
+          </ol>
+          <p>Al devolverlo, pulsa <strong>Registrar devolución</strong> en la tabla. Si llega tarde, se cobra
+            un recargo de 1,5 veces el precio por cada día de retraso.</p>
+        </aside>
+      </div>
+
+      <!-- aviso de alquileres que ya debían haberse devuelto (lo rellena app.js) -->
+      <div id="avisoRetrasos" class="aviso-retrasos" role="alert" hidden></div>
+
+      <div class="filtros">
+        <h3>Todos los alquileres</h3>
+        <label>Estado
+          <select id="fEstadoAlquiler">
+            <option value="">Todos</option>
+            <option value="ACTIVO">Activos (el coche está fuera)</option>
+            <option value="RETRASO">Con retraso (debían haber vuelto)</option>
+            <option value="FINALIZADO">Finalizados (ya devueltos)</option>
+            <option value="CANCELADO">Cancelados</option>
+          </select>
+        </label>
+        <label>Cliente <select id="fClienteAlquiler"><option value="">Todos</option></select></label>
+      </div>
+      <div class="tabla-scroll cristal-panel">
+        <table id="tablaAlquileres">
+          <thead><tr>
+            <th>Nº</th><th>Cliente</th><th>Vehículo</th><th>Recogida</th><th>Devolución prevista</th>
+            <th>Estado</th><th class="num">Importe</th><th>Acciones</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================================================== CLIENTES -->
+    <section id="clientes" class="seccion">
+      <div class="cabecera">
+        <p class="antetitulo">Personas y empresas</p>
+        <h2 class="titular">Clientes</h2>
+        <p class="intro">Quienes alquilan vehículos. Al registrar un cliente se le crea una cuenta: con su
+          email y contraseña podrá entrar para consultar sus alquileres.</p>
+      </div>
+
+      <details class="cristal-panel desplegable">
+        <summary>Registrar un cliente nuevo</summary>
+        <form id="formCliente" class="fila">
+          <label>Nombre completo <input name="nombre" required></label>
+          <label>Email <input name="email" type="email" required>
+            <small>Lo usará para entrar</small></label>
+          <label>Contraseña <input name="password" type="password" minlength="8" required
+                 title="Mínimo 8 caracteres, con letras y números">
+            <small>8 caracteres o más, con letras y números</small></label>
+          <label>DNI o NIE <input name="dni" placeholder="12345678Z" required>
+            <small>Con su letra. No se puede repetir</small></label>
+          <label>Teléfono <input name="telefono" placeholder="600111222" required></label>
+          <label>Carnet de conducir <input name="carnetConducir" required></label>
+          <button class="oscuro" type="submit">Registrar cliente</button>
+        </form>
+      </details>
+
+      <form id="formBuscarCliente" class="filtros">
+        <label>Buscar por DNI <input id="buscarDni" placeholder="12345678Z"></label>
+        <button type="submit" class="cristal">Buscar</button>
+        <button type="button" id="btnVerTodosClientes" class="enlace">Ver todos</button>
+      </form>
+      <div class="tabla-scroll cristal-panel">
+        <table id="tablaClientes">
+          <thead><tr>
+            <th>Nº</th><th>Nombre</th><th>DNI</th><th>Email</th><th>Teléfono</th><th>Carnet</th><th>Acciones</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================== HISTORIAL (CLIENTE) -->
+    <section id="historial" class="seccion">
+      <div class="cabecera">
+        <p class="antetitulo">Tu cuenta</p>
+        <h2 class="titular">Mis alquileres</h2>
+        <p class="intro">Todos los vehículos que has alquilado con nosotros y lo que has pagado.
+          Si devolviste alguno tarde, verás el recargo que se cobró.</p>
+      </div>
+      <div class="cifras cristal-panel" id="resumenHistorial"></div>
+      <div class="tabla-scroll cristal-panel">
+        <table id="tablaHistorial">
+          <thead><tr>
+            <th>Nº</th><th>Vehículo</th><th>Recogida</th><th>Devolución prevista</th><th>Devuelto el</th>
+            <th>Estado</th><th class="num">Recargo</th><th class="num">Total pagado</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====================================================== SUCURSALES -->
+    <section id="sucursales" class="seccion">
+      <div class="cabecera">
+        <p class="antetitulo">Oficinas</p>
+        <h2 class="titular">Sucursales</h2>
+        <p class="intro">Las oficinas de la empresa. Cada vehículo pertenece a una sucursal, que es donde
+          se recoge y se devuelve.</p>
+      </div>
+
+      <details class="cristal-panel desplegable" data-roles="ADMINISTRADOR">
+        <summary>Abrir una sucursal nueva</summary>
+        <form id="formSucursal" class="fila">
+          <label>Nombre <input name="nombre" placeholder="Valencia Centro" required></label>
+          <label class="ancho">Dirección <input name="direccion" placeholder="Calle Colón 1, Valencia" required></label>
+          <button class="oscuro" type="submit">Crear sucursal</button>
+        </form>
+      </details>
+
+      <div class="tabla-scroll cristal-panel">
+        <table id="tablaSucursales">
+          <thead><tr>
+            <th>Nº</th><th>Nombre</th><th>Dirección</th><th class="num">Vehículos</th>
+            <th class="num">Libres ahora</th><th>Acciones</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="nota" data-roles="ADMINISTRADOR">Solo se puede eliminar una sucursal que no tenga vehículos.</p>
+    </section>
+
+    <!-- ======================================================= EMPLEADOS -->
+    <section id="empleados" class="seccion">
+      <div class="cabecera">
+        <p class="antetitulo">Equipo</p>
+        <h2 class="titular">Empleados</h2>
+        <p class="intro">El personal que usa la aplicación. Un <strong>empleado</strong> atiende el mostrador;
+          un <strong>administrador</strong> puede además gestionar la flota, las sucursales y el personal.</p>
+      </div>
+
+      <details class="cristal-panel desplegable">
+        <summary>Dar de alta a una persona del equipo</summary>
+        <form id="formEmpleado" class="fila">
+          <label>Nombre <input name="nombre" required></label>
+          <label>Email <input name="email" type="email" required></label>
+          <label>Contraseña <input name="password" type="password" minlength="8" required>
+            <small>8 caracteres o más, con letras y números</small></label>
+          <label>Nº de empleado <input name="numeroEmpleado" placeholder="E-002" required></label>
+          <label>Rol
+            <select name="rol">
+              <option value="EMPLEADO">Empleado</option>
+              <option value="ADMINISTRADOR">Administrador</option>
+            </select>
+          </label>
+          <button class="oscuro" type="submit">Dar de alta</button>
+        </form>
+      </details>
+
+      <div class="tabla-scroll cristal-panel">
+        <table id="tablaEmpleados">
+          <thead><tr><th>Nº</th><th>Nombre</th><th>Email</th><th>Nº de empleado</th><th>Rol</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========================================================= SISTEMA -->
+    <section id="sistema" class="seccion">
+      <div class="cabecera">
+        <p class="antetitulo">Microservicios</p>
+        <h2 class="titular">Estado del sistema</h2>
+        <p class="intro">La aplicación no es un único programa: está dividida en pequeños servicios
+          (microservicios), cada uno con una tarea. Esta web solo habla con el <strong>gateway</strong>,
+          que reparte cada petición al servicio que le toca. Si uno falla, el resto sigue funcionando.</p>
+        <button id="btnComprobar" class="cristal">Comprobar de nuevo</button>
+      </div>
+      <ul id="listaServicios" class="servicios"></ul>
+      <div class="enlaces-api cristal-panel">
+        <p>Dirección de la API: <a id="enlaceApi" target="_blank" rel="noopener"></a></p>
+        <p>Documentación interactiva de la API (Swagger): <a id="enlaceDocs" target="_blank" rel="noopener"></a></p>
+      </div>
+    </section>
+
+    <!-- =========================================================== AYUDA -->
+    <section id="ayuda" class="seccion">
+      <div class="cabecera">
+        <p class="antetitulo">Guía</p>
+        <h2 class="titular">Cómo funciona</h2>
+        <p class="intro">Todo lo que necesitas saber para usar la aplicación.</p>
+      </div>
+
+      <div class="ayuda">
+        <article class="cristal-panel completo">
+          <h3>¿Quién puede hacer qué?</h3>
+          <div class="tabla-scroll">
+            <table class="tabla-simple">
+              <thead><tr><th></th><th>Cliente</th><th>Empleado</th><th>Administrador</th></tr></thead>
+              <tbody>
+                <tr><td>Ver los vehículos y sucursales</td><td>Sí</td><td>Sí</td><td>Sí</td></tr>
+                <tr><td>Ver su propio historial</td><td>Sí</td><td>—</td><td>—</td></tr>
+                <tr><td>Registrar y editar clientes</td><td>No</td><td>Sí</td><td>Sí</td></tr>
+                <tr><td>Alquilar, devolver y cancelar</td><td>No</td><td>Sí</td><td>Sí</td></tr>
+                <tr><td>Añadir, reparar o dar de baja vehículos</td><td>No</td><td>No</td><td>Sí</td></tr>
+                <tr><td>Crear sucursales y dar de alta personal</td><td>No</td><td>No</td><td>Sí</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="cristal-panel">
+          <h3>Los estados de un vehículo</h3>
+          <dl class="estados">
+            <dt><i class="punto DISPONIBLE"></i>Libre</dt>
+            <dd>Está en la sucursal y se puede alquilar.</dd>
+            <dt><i class="punto ALQUILADO"></i>Alquilado</dt>
+            <dd>Un cliente se lo ha llevado. Nadie más puede alquilarlo hasta que se registre la devolución.</dd>
+            <dt><i class="punto MANTENIMIENTO"></i>En el taller</dt>
+            <dd>Está en revisión o reparación y no se puede alquilar. Un administrador lo vuelve a dejar libre.</dd>
+          </dl>
+        </article>
+
+        <article class="cristal-panel">
+          <h3>Cómo se calcula el precio</h3>
+          <p><strong>Importe del alquiler</strong> = días × precio por día. Recoger y devolver el mismo día
+            cuenta como un día.</p>
+          <p class="ejemplo">Ejemplo: 3 días con un coche de 35 € al día = 105 €.</p>
+          <p><strong>Recargo por retraso</strong> = días de retraso × precio por día × 1,5.
+            Se cobra al registrar la devolución.</p>
+          <p class="ejemplo">Ejemplo: devolverlo 2 días tarde = 2 × 35 € × 1,5 = 105 € más.</p>
+        </article>
+
+        <article class="cristal-panel">
+          <h3>Preguntas frecuentes</h3>
+          <dl class="faq">
+            <dt>¿Por qué no aparece un coche al hacer un alquiler?</dt>
+            <dd>Solo aparecen los coches libres. Si está alquilado o en el taller, no se puede elegir.</dd>
+            <dt>¿Qué significa «Con retraso»?</dt>
+            <dd>Que el coche debía haberse devuelto ya. Aparece en rojo en la tabla de alquileres y en su
+              tarjeta, con el recargo que se cobraría si se devolviera hoy (1,5 × el precio por día de retraso).</dd>
+            <dt>Me sale «La pasarela ha rechazado el pago».</dt>
+            <dd>El banco no ha aceptado el cobro (en esta demo, los importes de más de 5000 €).
+              El coche no se reserva y puedes intentarlo con otras fechas.</dd>
+            <dt>Me ha sacado de la aplicación.</dt>
+            <dd>Por seguridad, la sesión dura una hora. Vuelve a entrar con tu email y contraseña.</dd>
+            <dt>¿Puede un cliente ver los datos de otro?</dt>
+            <dd>No. Cada cliente solo ve sus propios alquileres, aunque cambie la dirección de la página.</dd>
+          </dl>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ================================================ RESGUARDO (TICKET) -->
+<!-- Aparece al crear un alquiler o registrar una devolución. Se puede imprimir. -->
+<dialog id="ticket" class="ticket" aria-labelledby="ticketTitulo">
+  <div class="ticket-papel">
+    <div id="ticketContenido"></div>
+    <div class="ticket-acciones">
+      <button type="button" id="btnImprimirTicket" class="cristal">
+        <svg class="icono"><use href="#i-imprimir"/></svg>Imprimir</button>
+      <button type="button" id="btnCerrarTicket" class="oscuro">Cerrar</button>
+    </div>
+  </div>
+</dialog>
+
+</body>
+</html>
