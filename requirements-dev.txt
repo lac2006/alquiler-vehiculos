@@ -1,3 +1,0 @@
-# Dependencias extra para ejecutar los tests
--r requirements.txt
-pytest>=8.0
