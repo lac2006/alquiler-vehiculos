@@ -1,7 +1,0 @@
-Tipografías usadas en la web (incluidas para que funcione sin internet):
-
-- DM Sans  (texto de la interfaz)   -> dmsans.woff
-- Lora     (titulares)              -> lora.woff, lora-italica.woff (fuente completa, solo convertida a WOFF)
-
-Ambas se distribuyen bajo la SIL Open Font License 1.1 (ver los ficheros LICENCIA-*.txt),
-que permite usarlas e incluirlas libremente en cualquier proyecto.
